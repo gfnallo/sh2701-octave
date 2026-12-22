@@ -1,0 +1,74 @@
+name: Build Octave page
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install the build tools
+        run: pip install jupyterlite-core==0.9.0 jupyterlite-xeus==8.0.0 jupyter-server==2.21.3 notebook==7.7.0
+      - name: Build the page
+        run: |
+          jupyter lite build --contents content --output-dir dist
+          python ci/finish.py dist
+          test -n "$(find dist/xeus -name 'xoctave*' -print -quit)" || { echo "::error::Octave is missing from the page"; exit 1; }
+          du -sh dist
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - name: Save the page as a download
+        uses: actions/upload-artifact@v4
+        with:
+          name: octave
+          path: dist
+          include-hidden-files: true
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: octave
+          path: site/octave
+      - name: Run both notebooks in Chrome
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+          python -m http.server 8000 -d site > /dev/null 2>&1 &
+          sleep 2
+          python ci/test_page.py "http://localhost:8000/octave/notebooks/index.html?path="
+      - name: Save the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshot_*.png
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
