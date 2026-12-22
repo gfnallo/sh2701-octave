@@ -1,4 +1,4 @@
-# SH2701 Octave page (trial)
+# SH2701 Octave page
 
 Octave notebooks that run in the browser, with no login. GitHub builds the page, tests it in Chrome and publishes it.
 
@@ -6,7 +6,8 @@ Octave notebooks that run in the browser, with no login. GitHub builds the page,
 |---|---|
 | `content/practice.ipynb` | Practice notebook that students would see |
 | `content/test_octave.ipynb` | Test of the functions the course needs |
-| `content/iapws97.m` | Water and steam properties, like `iapws` in Python |
+| `content-exam/exam.ipynb` | Clean exam notebook. Built, but not published |
+| `XSteam.m` (in both folders) | Water and steam properties by Magnus Holmgren |
 | `environment.yml` | Tells GitHub which Octave package to use |
 | `.github/workflows/build.yml` | Build, test and publish steps |
 | `ci/` | Helper scripts used by the build |
@@ -24,8 +25,13 @@ Replace USERNAME with your GitHub username.
 
 ## Later: same address as the Python page
 
-If the trial works, open the latest run under *Actions* and download `octave`. Put its contents in a folder called `octave` inside your `sh2701` repository, next to `practice`. E-learning then only has one address to allow.
+Open the latest run under *Actions*. At the bottom of the page there are two downloads:
 
-This is a practice version. The exam needs its own clean page under a new folder name, without the worked examples.
+- `octave`: the practice page. Put its contents in a folder called `octave` in your `sh2701` repository, next to `practice`.
+- `octave-exam`: the clean exam page. Keep it on your computer until exam day. Then put its contents in a new folder with a name nobody can guess, next to the Python exam page.
 
-`content/iapws97.m` is adapted from the Python package iapws and is licensed under GPL v3.
+E-learning then only has one address to allow. This public repository also shows the exam notebook, which is harmless because it contains no questions or examples.
+
+## Credits
+
+XSteam was written by Magnus Holmgren (www.x-eng.com). It is free to use, modify and distribute as long as authorship is acknowledged. The only change here is the text encoding of the comments.

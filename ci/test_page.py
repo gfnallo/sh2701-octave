@@ -48,5 +48,8 @@ with sync_playwright() as p:
 
 if outside:
     problems.append("the page contacted other websites: " + ", ".join(sorted(outside)[:10]))
-print("\n".join(["PROBLEMS:"] + problems) if problems else "PAGE TEST PASSED")
+for p in problems:
+    print("::error::" + p)       # shown on the summary page of the GitHub run
+if not problems:
+    print("PAGE TEST PASSED")
 sys.exit(bool(problems))

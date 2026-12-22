@@ -21,7 +21,10 @@ jobs:
       - name: Build the page
         run: |
           jupyter lite build --contents content --output-dir dist
-          python ci/finish.py dist
+          python ci/finish.py dist practice.ipynb
+          rm -f .jupyterlite.doit.db
+          jupyter lite build --contents content-exam --output-dir dist-exam
+          python ci/finish.py dist-exam exam.ipynb
           test -n "$(find dist/xeus -name 'xoctave*' -print -quit)" || { echo "::error::Octave is missing from the page"; exit 1; }
           du -sh dist
       - uses: actions/upload-pages-artifact@v5
@@ -32,6 +35,12 @@ jobs:
         with:
           name: octave
           path: dist
+          include-hidden-files: true
+      - name: Save the exam page as a download (it is not published)
+        uses: actions/upload-artifact@v4
+        with:
+          name: octave-exam
+          path: dist-exam
           include-hidden-files: true
 
   test:
