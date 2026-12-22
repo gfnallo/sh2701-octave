@@ -1,6 +1,7 @@
 """Open the built site in Chrome, run both notebooks and check the results.
 
 python ci/test_page.py URL_OF_NOTEBOOK_VIEW   (it must end with ?path= or /)
+Optional: a browser channel such as chrome, then the word block to block service workers
 """
 import re, sys, time
 from urllib.parse import urlsplit
@@ -26,7 +27,7 @@ def run(page, name, done, limit=300):
     page.wait_for_timeout(4000)
     plots = page.locator(".jp-OutputArea-output img, .jp-OutputArea-output .js-plotly-plot, .jp-OutputArea-output canvas, .jp-OutputArea-output svg.main-svg").count()
     print(f"===== {name}: {time.time() - start:.0f} s, plots: {plots}\n{text}\n")
-    page.screenshot(path=f"screenshot_{name.split('.')[0]}.png")
+    page.screenshot(path=f"screenshot_{name.split('.')[0]}{'_blocked' if 'block' in sys.argv else ''}.png")
     if done not in text:
         problems.append(f"{name}: did not find '{done}'")
     if plots == 0:
@@ -35,8 +36,8 @@ def run(page, name, done, limit=300):
         problems.append(f"{name}: an error message appeared")
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(channel=sys.argv[2] if len(sys.argv) > 2 else None)
-    context = browser.new_context(viewport={"width": 1300, "height": 1600})
+    browser = p.chromium.launch(channel=(sys.argv[2] if len(sys.argv) > 2 else None) or None)
+    context = browser.new_context(viewport={"width": 1300, "height": 1600}, service_workers="block" if "block" in sys.argv else "allow")
     context.on("request", lambda r: None if r.url.startswith((own, "data:", "blob:")) else outside.add(r.url.split("?")[0]))
     page = context.new_page()
     page.on("console", lambda m: print("console:", m.text[:300]) if m.type == "error" else None)

@@ -7,7 +7,7 @@ Octave notebooks that run in the browser, with no login. GitHub builds the page,
 | `content/practice.ipynb` | Practice notebook that students would see |
 | `content/test_octave.ipynb` | Test of the functions the course needs |
 | `content-exam/exam.ipynb` | Clean exam notebook. Built, but not published |
-| `XSteam.m` (in both folders) | Water and steam properties by Magnus Holmgren |
+| `lib/XSteam.m` | Water and steam properties by Magnus Holmgren, installed inside Octave |
 | `environment.yml` | Tells GitHub which Octave package to use |
 | `.github/workflows/build.yml` | Build, test and publish steps |
 | `ci/` | Helper scripts used by the build |
